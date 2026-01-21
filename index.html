@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Atividades Trabalhistas Sequenciais</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background-color: #000; /* Fundo preto */
+        font-family: Arial, sans-serif;
+        user-select: none; /* Bloqueia seleção de texto */
+        color: #fff;
+        text-align: center;
+    }
+    canvas {
+        display: block;
+        margin: 50px auto;
+        border: 2px solid #fff;
+        background-color: #000;
+    }
+    #warning {
+        color: #ff4d4d;
+        font-weight: bold;
+        margin-top: 20px;
+    }
+    #nextButton {
+        display: none;
+        margin: 20px auto;
+        padding: 10px 20px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        background-color: #4CAF50;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+    }
+</style>
+</head>
+<body>
+
+<div id="warning">
+    ⚠️ Copie os dados exibidos antes de continuar! ⚠️
+</div>
+
+<canvas id="employeeCanvas" width="800" height="500"></canvas>
+
+<button id="nextButton" onclick="proximo()">✅ Copiei os dados, continuar</button>
+
+<script>
+// Bloqueios de navegação e cópia
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('copy', e => e.preventDefault());
+document.addEventListener('cut', e => e.preventDefault());
+history.pushState(null, null, location.href);
+window.onpopstate = function () { history.go(1); };
+
+// Dados sequenciais: primeiro cada funcionário, depois todas atividades juntas
+const screens = [];
+
+// Dados dos funcionários
+const employees = [
+    {name:"Auxiliar Administrativo", salary:1800, extraHours:10, vt:true, night:false, nightHours:0},
+    {name:"Assistente Financeiro", salary:2400, extraHours:8, vt:true, night:false, nightHours:0},
+    {name:"Analista de Suporte", salary:3200, extraHours:12, vt:false, night:false, nightHours:0},
+    {name:"Operador de Monitoramento", salary:2100, extraHours:6, vt:true, night:true, nightHours:30}
+];
+
+// Adiciona cada funcionário como uma tela separada
+employees.forEach((emp, i) => {
+    screens.push([
+        `👤 Funcionário ${i+1} – ${emp.name}`,
+        `Salário bruto: R$ ${emp.salary.toFixed(2)}`,
+        `Horas extras no mês: ${emp.extraHours} horas`,
+        `Vale-transporte: ${emp.vt ? "Sim" : "Não"}`,
+        `Adicional noturno: ${emp.night ? `Sim (${emp.nightHours} horas)` : "Não"}`
+    ]);
+});
+
+// Tela única para todas atividades/cálculos
+const activitiesScreen = [
+    "🧮 ATIVIDADES OBRIGATÓRIAS",
+    "Com base nos dados acima, calcule para cada funcionário:",
+    "1. Valor da hora normal",
+    "2. Valor das horas extras (adicional 50%)",
+    "3. Reflexo das horas extras no DSR",
+    "4. Adicional noturno (20%)",
+    "5. Salário bruto ajustado",
+    "6. Descontos legais: INSS, IRRF (quando aplicável), VT (6%)",
+    "7. Salário líquido final"
+];
+
+screens.push(activitiesScreen);
+
+// Variável de controle de tela
+let currentScreen = 0;
+const canvas = document.getElementById('employeeCanvas');
+const ctx = canvas.getContext('2d');
+
+function mostrarTela(index) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#fff";
+    ctx.font = "20px Arial";
+
+    const lines = screens[index];
+    let y = 50;
+    lines.forEach(line => {
+        ctx.fillText(line, 30, y);
+        y += 40;
+    });
+
+    // Botão só aparece após 5 segundos
+    document.getElementById('nextButton').style.display = 'none';
+    setTimeout(() => {
+        document.getElementById('nextButton').style.display = 'block';
+    }, 5000);
+}
+
+// Função avançar
+function proximo() {
+    currentScreen++;
+    if (currentScreen < screens.length) {
+        mostrarTela(currentScreen);
+    } else {
+        alert("Você concluiu todas as telas!");
+        // Aqui poderia redirecionar para próxima página ou liberar conteúdo
+    }
+}
+
+// Mostra a primeira tela
+mostrarTela(currentScreen);
+</script>
+</body>
+</html>
+
+
